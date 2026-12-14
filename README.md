@@ -39,25 +39,44 @@ docker run --name users-tasks-api -p 8000:8000 users-tasks-api
 
 ## فعالیت ۵ — Testing و CI/CD
 پنج تست در `tests/test_api.py` قرار دارد. گردش CI در `.github/workflows/ci.yml` ابتدا تست‌ها را اجرا می‌کند و فقط در صورت موفقیت، Docker image را build می‌کند. مرحله شکست تست، گام `Run tests` است؛ در این حالت job متوقف می‌شود و build اجرا نخواهد شد.
-## Activity 7 — Storage Architecture
 
-The storage architecture is documented in
-docs/storage-architecture.md.
+## فعالیت ۷ — معماری ذخیره‌سازی اطلاعات
 
-It describes:
+در این فعالیت، روش مناسب ذخیره‌سازی اطلاعات برای برنامه مدیریت وظایف (Task Manager) بررسی و طراحی شده است.
 
-- Primary data storage using SQLite.
-- Cache storage using Redis.
-- Flexible data using SQL JSON fields.
-- Comparison of SQL, Redis and MongoDB.
+### ۱. داده‌های اصلی (Primary Data)
+شامل اطلاعات مهم و دائمی برنامه، مانند:
+- اطلاعات کاربران و حساب‌ها
+- عنوان و توضیحات وظایف
+- وضعیت و تاریخ وظایف
 
-### Storage Architecture Diagram
+**روش ذخیره‌سازی:** پایگاه داده SQLite
 
-The storage design separates primary data,
-cache data and flexible data.
+### ۲. داده‌های کش (Cache Data)
+شامل اطلاعاتی که برای دسترسی سریع‌تر به‌صورت موقت نگهداری می‌شوند، مانند:
+- فهرست وظایف پرتکرار
+- گزارش‌های پراستفاده
 
-- SQLite: Primary database
-- Redis: Cache storage
-- SQL JSON fields: Flexible data
-## نکته آموزشی
-این پروژه برای تمرین است؛ قبل از استفاده واقعی باید احراز هویت، مجوزدهی، اعتبارسنجی دقیق ایمیل، مدیریت خطا و پیکربندی امن پایگاه داده تکمیل شود.
+**روش ذخیره‌سازی:** Redis
+
+### ۳. داده‌های متغیر (Variable Data)
+شامل اطلاعاتی با ساختار انعطاف‌پذیر، مانند:
+- برچسب‌های اختصاصی وظایف
+- ویژگی‌ها و تنظیمات سفارشی
+
+**روش ذخیره‌سازی:** فیلدهای JSON در SQL و در صورت نیاز MongoDB
+
+### ۴. مقایسه و انتخاب پایگاه‌های داده
+- **SQL (SQLite):** مناسب برای ذخیره اطلاعات اصلی و ساختاریافته.
+- **Redis:** مناسب برای ذخیره موقت اطلاعات و افزایش سرعت دسترسی.
+- **MongoDB:** مناسب برای اطلاعات انعطاف‌پذیر و بدون ساختار ثابت.
+
+### ۵. نمودار معماری ذخیره‌سازی
+
+Task Manager API
+
+- داده‌های اصلی ← SQLite
+- داده‌های کش ← Redis
+- داده‌های متغیر ← SQL JSON و در صورت نیاز MongoDB
+
+توضیحات کامل این معماری در فایل `docs/storage-architecture.md` قرار دارد.
