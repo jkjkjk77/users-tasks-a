@@ -39,6 +39,25 @@ docker run --name users-tasks-api -p 8000:8000 users-tasks-api
 
 ## فعالیت ۵ — Testing و CI/CD
 پنج تست در `tests/test_api.py` قرار دارد. گردش CI در `.github/workflows/ci.yml` ابتدا تست‌ها را اجرا می‌کند و فقط در صورت موفقیت، Docker image را build می‌کند. مرحله شکست تست، گام `Run tests` است؛ در این حالت job متوقف می‌شود و build اجرا نخواهد شد.
+## Activity 7 — Storage Architecture
 
+The storage architecture is documented in
+docs/storage-architecture.md.
+
+It describes:
+
+- Primary data storage using SQLite.
+- Cache storage using Redis.
+- Flexible data using SQL JSON fields.
+- Comparison of SQL, Redis and MongoDB.
+
+### Storage Architecture Diagram
+
+The storage design separates primary data,
+cache data and flexible data.
+
+- SQLite: Primary database
+- Redis: Cache storage
+- SQL JSON fields: Flexible data
 ## نکته آموزشی
 این پروژه برای تمرین است؛ قبل از استفاده واقعی باید احراز هویت، مجوزدهی، اعتبارسنجی دقیق ایمیل، مدیریت خطا و پیکربندی امن پایگاه داده تکمیل شود.
