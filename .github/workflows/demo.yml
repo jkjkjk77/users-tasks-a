@@ -1,0 +1,41 @@
+
+name: AI Demo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/**"
+      - ".github/workflows/demo.yml"
+
+jobs:
+  run-demo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start API
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          for i in {1..15}; do
+            if curl -s http://127.0.0.1:8000/health; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run AI Demo
+        run: |
+          curl -f -X POST http://127.0.0.1:8000/ai/task-assistant \
+            -H "Content-Type: application/json" \
+            -d '{"task_description":"برنامه‌ریزی برای انجام تکلیف مدرسه، مطالعه درس و آماده‌کردن ارائه"}'
