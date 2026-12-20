@@ -3,6 +3,7 @@ from pathlib import Path
 import sqlite3
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
+from app.ai_feature import generate_task_assistance, AIOutputError
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data.db"
 
@@ -29,7 +30,7 @@ async def lifespan(app: FastAPI):
         )""")
     yield
 
-app = FastAPI(title="Users & Tasks API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Users & Tasks API", version="1.1.0", lifespan=lifespan)
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=2, max_length=80)
@@ -54,6 +55,14 @@ class TaskOut(BaseModel):
     description: str
     completed: bool
     user_id: int
+
+class AITaskRequest(BaseModel):
+    task_description: str = Field(min_length=10, max_length=2000)
+
+class AITaskResponse(BaseModel):
+    summary: str
+    action_items: list[str]
+    mode: str
 
 @app.get("/health")
 def health():
@@ -140,3 +149,13 @@ def delete_task(task_id: int):
         cur = db.execute("DELETE FROM tasks WHERE id=?", (task_id,))
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail="Task not found")
+
+@app.post("/ai/task-assistant", response_model=AITaskResponse)
+def ai_task_assistant(payload: AITaskRequest):
+    """Summarize a task and extract actionable steps with output validation."""
+    try:
+        return generate_task_assistance(payload.task_description)
+    except AIOutputError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
